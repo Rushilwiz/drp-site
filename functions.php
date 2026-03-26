@@ -122,24 +122,12 @@ function drp_customize_register( $wp_customize ) {
 
     // Eligibility Form URL
     $wp_customize->add_setting( 'drp_eligibility_url', array(
-        'default'           => 'https://forms.gle/LZLc7gDvxJQSVANe8',
+        'default'           => '/eligibility',
         'sanitize_callback' => 'esc_url_raw',
     ) );
 
     $wp_customize->add_control( 'drp_eligibility_url', array(
         'label'   => __( 'Eligibility Form URL', 'debt-relief-project' ),
-        'section' => 'drp_contact',
-        'type'    => 'url',
-    ) );
-
-    // Signup Form URL
-    $wp_customize->add_setting( 'drp_signup_url', array(
-        'default'           => 'https://survey.alchemer.com/s3/7625896/The-Debt-Relief-Project',
-        'sanitize_callback' => 'esc_url_raw',
-    ) );
-
-    $wp_customize->add_control( 'drp_signup_url', array(
-        'label'   => __( 'Sign Up Form URL', 'debt-relief-project' ),
         'section' => 'drp_contact',
         'type'    => 'url',
     ) );
@@ -151,15 +139,12 @@ add_action( 'customize_register', 'drp_customize_register' );
  */
 function drp_get_url( $key ) {
     $defaults = array(
-        'eligibility' => 'https://forms.gle/LZLc7gDvxJQSVANe8',
-        'signup'      => 'https://survey.alchemer.com/s3/7625896/The-Debt-Relief-Project',
+        'eligibility' => '/eligibility',
     );
 
     switch ( $key ) {
         case 'eligibility':
             return get_theme_mod( 'drp_eligibility_url', $defaults['eligibility'] );
-        case 'signup':
-            return get_theme_mod( 'drp_signup_url', $defaults['signup'] );
         default:
             return '#';
     }
