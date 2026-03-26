@@ -20,7 +20,7 @@
                 </p>
 
                 <div class="cta-buttons">
-                    <a href="<?php echo esc_url( drp_get_url( 'signup' ) ); ?>" class="btn btn-secondary btn-lg btn-rounded" target="_blank" rel="noopener noreferrer">
+                    <a href="<?php echo esc_url( drp_get_url( 'eligibility' ) ); ?>" class="btn btn-secondary btn-lg btn-rounded" target="_blank" rel="noopener noreferrer">
                         <?php esc_html_e( 'Sign Up Now', 'debt-relief-project' ); ?>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
