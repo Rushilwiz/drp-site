@@ -5,6 +5,9 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Mobile Menu Toggle
     initMobileMenu();
+
+    // Sponsor Carousel
+    initSponsorCarousel();
     
     // FAQ Accordion
     initFaqAccordion();
@@ -50,6 +53,63 @@ function initMobileMenu() {
             toggleButton.setAttribute('aria-expanded', 'false');
         });
     });
+}
+
+
+/**
+ * Initialize Sponsor Marquee
+ *
+ * Duplicates the sponsor group so the CSS marquee animation (-50% translate)
+ * loops seamlessly, then activates the animation. Speed scales with content width.
+ */
+function initSponsorCarousel() {
+    const track = document.querySelector('.sponsors-track');
+    const group = track && track.querySelector('.sponsors-group');
+
+    if (!track || !group) return;
+
+    // Duplicate the group so the -50% translate creates a seamless loop
+    const clone = group.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    track.appendChild(clone);
+
+    const SPEED = 27; // px/s
+    let x = 0;
+    let groupWidth = 0;
+    let paused = false;
+    let lastTime = null;
+
+    function tick(timestamp) {
+        if (!paused) {
+            const delta = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
+            x -= SPEED * delta;
+            if (x <= -groupWidth) x += groupWidth; // seamless reset, no frame skip
+            track.style.transform = `translate3d(${x}px, 0, 0)`;
+        } else {
+            lastTime = null; // reset so delta doesn't jump on resume
+        }
+        lastTime = paused ? null : timestamp;
+        requestAnimationFrame(tick);
+    }
+
+    function start() {
+        groupWidth = group.getBoundingClientRect().width;
+        requestAnimationFrame(tick);
+    }
+
+    // Measure after all resources load — lazy images have 0 width at DOMContentLoaded.
+    if (document.readyState === 'complete') {
+        start();
+    } else {
+        window.addEventListener('load', start, { once: true });
+    }
+
+    // Pause on hover for accessibility / usability
+    const wrapper = track.closest('.sponsors-track-wrapper');
+    if (wrapper) {
+        wrapper.addEventListener('mouseenter', () => { paused = true; });
+        wrapper.addEventListener('mouseleave', () => { paused = false; });
+    }
 }
 
 /**

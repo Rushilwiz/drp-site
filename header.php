@@ -47,7 +47,7 @@
             <a href="#eligibility"><?php esc_html_e( 'Eligibility', 'debt-relief-project' ); ?></a>
             <a href="#team"><?php esc_html_e( 'Our Team', 'debt-relief-project' ); ?></a>
             <a href="#faq"><?php esc_html_e( 'FAQ', 'debt-relief-project' ); ?></a>
-            <a href="<?php echo esc_url( drp_get_url( 'eligibility' ) ); ?>" class="btn btn-accent" style="margin-top: 0.5rem;">
+            <a href="<?php echo esc_url( drp_get_url( 'eligibility' ) ); ?>" class="btn btn-accent" style="margin-top: 0.5rem; text-align: center;">
                 <?php esc_html_e( 'Get Started', 'debt-relief-project' ); ?>
             </a>
         </div>

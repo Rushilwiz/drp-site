@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+if ( ! defined( 'DRP_LOGO_COUNT' ) ) {
+    define( 'DRP_LOGO_COUNT', 10 );
+}
+
 /**
  * Theme Setup
  */
@@ -131,6 +135,27 @@ function drp_customize_register( $wp_customize ) {
         'section' => 'drp_contact',
         'type'    => 'url',
     ) );
+
+    // Sponsors section.
+    $wp_customize->add_section( 'drp_sponsors', array(
+        'title'       => __( 'Sponsor Logos', 'debt-relief-project' ),
+        'priority'    => 35,
+        'description' => __( 'Upload sponsor logos shown in the carousel below the hero section.', 'debt-relief-project' ),
+    ) );
+
+    for ( $i = 1; $i <= DRP_LOGO_COUNT; $i++ ) {
+        $setting_id = 'drp_sponsor_logo_' . $i;
+
+        $wp_customize->add_setting( $setting_id, array(
+            'default'           => '',
+            'sanitize_callback' => 'esc_url_raw',
+        ) );
+
+        $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, $setting_id, array(
+            'label'   => sprintf( __( 'Sponsor Logo %d', 'debt-relief-project' ), $i ),
+            'section' => 'drp_sponsors',
+        ) ) );
+    }
 }
 add_action( 'customize_register', 'drp_customize_register' );
 
@@ -155,4 +180,23 @@ function drp_get_url( $key ) {
  */
 function drp_get_email() {
     return get_theme_mod( 'drp_email', 'debtreliefproject@gmail.com' );
+}
+
+/**
+ * Helper function to get sponsor logos from customizer.
+ *
+ * @return array<string>
+ */
+function drp_get_sponsor_logos() {
+    $logos = array();
+
+    for ( $i = 1; $i <= DRP_LOGO_COUNT; $i++ ) {
+        $logo = get_theme_mod( 'drp_sponsor_logo_' . $i, '' );
+
+        if ( ! empty( $logo ) ) {
+            $logos[] = esc_url( $logo );
+        }
+    }
+
+    return $logos;
 }

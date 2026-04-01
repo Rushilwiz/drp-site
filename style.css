@@ -273,8 +273,6 @@ h6 {
   .mobile-nav {
     display: none !important;
   }
-
-  
 }
 
 /* =========================================
@@ -425,6 +423,110 @@ h6 {
 .stat-label {
   font-size: 0.875rem;
   color: var(--muted-foreground);
+}
+
+/* =========================================
+   SPONSORS SECTION
+   ========================================= */
+.sponsors {
+  padding: 1.5rem 0 3.5rem;
+}
+
+.sponsors-title {
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 1.25rem;
+}
+
+.sponsors-track-wrapper {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 58rem);
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background-color: var(--card);
+  padding: 0.65rem 0;
+}
+
+.sponsors-track {
+  display: flex;
+  width: max-content;
+}
+
+.sponsors-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 0 0 1rem;
+}
+
+.sponsor-logo-card {
+  height: 4rem;
+  min-width: 11rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 9999px;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sponsor-logo-card img {
+  max-height: 2.3rem;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: saturate(0) contrast(1.05);
+  opacity: 0.82;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.sponsor-logo-card:hover img {
+  filter: saturate(1) contrast(1);
+  opacity: 1;
+}
+
+.sponsors-track-wrapper::before,
+.sponsors-track-wrapper::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 3.25rem;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sponsors-track-wrapper::before {
+  left: 0;
+  background: linear-gradient(to right, var(--card), rgba(255, 255, 255, 0));
+}
+
+.sponsors-track-wrapper::after {
+  right: 0;
+  background: linear-gradient(to left, var(--card), rgba(255, 255, 255, 0));
+}
+
+.sponsors-track {
+  will-change: transform;
+}
+
+@media (max-width: 640px) {
+  .sponsor-logo-card {
+    min-width: 8.75rem;
+    height: 3.25rem;
+    padding: 0.5rem 0.9rem;
+  }
+
+  .sponsor-logo-card img {
+    max-height: 1.95rem;
+  }
 }
 
 /* =========================================

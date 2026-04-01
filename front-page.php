@@ -89,6 +89,9 @@ get_header();
     </div>
 </section>
 
+<!-- Sponsors -->
+<?php get_template_part( 'template-parts/section', 'sponsors' ); ?>
+
 <!-- Problem Section -->
 <?php get_template_part( 'template-parts/section', 'problem' ); ?>
 
