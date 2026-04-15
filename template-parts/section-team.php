@@ -5,29 +5,17 @@
  * @package Debt_Relief_Project
  */
 
-$team_members = array(
-    array(
-        'name'        => 'Stephanie Ben-Ishai',
-        'role'        => 'Distinguished Research Professor',
-        'institution' => 'Osgoode Hall Law School',
-        'bio'         => 'Full Professor at Osgoode Hall Law School, where she engages in research and teaching on contract, commercial law, and financial crises.',
-        'initials'    => 'SB',
-    ),
-    array(
-        'name'        => 'Zac Irving',
-        'role'        => 'Associate Professor',
-        'institution' => 'University of Virginia',
-        'bio'         => 'Associate Professor at the University of Virginia\'s Corcoran Department of Philosophy, where he works in the philosophy of cognitive science.',
-        'initials'    => 'ZI',
-    ),
-    array(
-        'name'        => 'Sheisha Kulkarni',
-        'role'        => 'Assistant Professor',
-        'institution' => 'University of Virginia',
-        'bio'         => 'Assistant Professor at the University of Virginia\'s McIntire School of Commerce. Previously a postdoctoral researcher in household finance at the NBER. PhD in finance from UC Berkeley\'s Haas School of Business.',
-        'initials'    => 'SK',
-    ),
-);
+$team_query = new WP_Query( array(
+    'post_type'      => 'drp_team_member',
+    'posts_per_page' => -1,
+    'orderby'        => 'menu_order',
+    'order'          => 'ASC',
+    'post_status'    => 'publish',
+) );
+
+if ( ! $team_query->have_posts() ) {
+    return;
+}
 ?>
 
 <section id="team" class="team">
@@ -39,17 +27,44 @@ $team_members = array(
         </div>
 
         <div class="team-grid">
-            <?php foreach ( $team_members as $member ) : ?>
+            <?php while ( $team_query->have_posts() ) : $team_query->the_post(); ?>
+                <?php
+                $name        = get_the_title();
+                $role        = get_post_meta( get_the_ID(), '_drp_team_role', true );
+                $institution = get_post_meta( get_the_ID(), '_drp_team_institution', true );
+                $bio         = get_post_meta( get_the_ID(), '_drp_team_bio', true );
+                $photo_url   = get_the_post_thumbnail_url( get_the_ID(), 'medium' );
+
+                // Auto-derive initials from name (up to 2 words).
+                $words    = preg_split( '/\s+/', trim( $name ) );
+                $initials = '';
+                if ( count( $words ) >= 2 ) {
+                    $initials = mb_strtoupper( mb_substr( $words[0], 0, 1 ) . mb_substr( $words[ count( $words ) - 1 ], 0, 1 ) );
+                } elseif ( count( $words ) === 1 ) {
+                    $initials = mb_strtoupper( mb_substr( $words[0], 0, 2 ) );
+                }
+                ?>
                 <div class="team-card">
-                    <div class="team-avatar">
-                        <span><?php echo esc_html( $member['initials'] ); ?></span>
+                    <div class="team-avatar<?php echo $photo_url ? ' team-avatar--photo' : ''; ?>">
+                        <?php if ( $photo_url ) : ?>
+                            <img src="<?php echo esc_url( $photo_url ); ?>" alt="<?php echo esc_attr( $name ); ?>">
+                        <?php else : ?>
+                            <span><?php echo esc_html( $initials ); ?></span>
+                        <?php endif; ?>
                     </div>
-                    <h3 class="team-name"><?php echo esc_html( $member['name'] ); ?></h3>
-                    <p class="team-role"><?php echo esc_html( $member['role'] ); ?></p>
-                    <p class="team-institution"><?php echo esc_html( $member['institution'] ); ?></p>
-                    <p class="team-bio"><?php echo esc_html( $member['bio'] ); ?></p>
+                    <h3 class="team-name"><?php echo esc_html( $name ); ?></h3>
+                    <?php if ( $role ) : ?>
+                        <p class="team-role"><?php echo esc_html( $role ); ?></p>
+                    <?php endif; ?>
+                    <?php if ( $institution ) : ?>
+                        <p class="team-institution"><?php echo esc_html( $institution ); ?></p>
+                    <?php endif; ?>
+                    <?php if ( $bio ) : ?>
+                        <p class="team-bio"><?php echo esc_html( $bio ); ?></p>
+                    <?php endif; ?>
                 </div>
-            <?php endforeach; ?>
+            <?php endwhile; ?>
+            <?php wp_reset_postdata(); ?>
         </div>
     </div>
 </section>

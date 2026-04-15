@@ -156,6 +156,7 @@ function drp_customize_register( $wp_customize ) {
             'section' => 'drp_sponsors',
         ) ) );
     }
+
 }
 add_action( 'customize_register', 'drp_customize_register' );
 
@@ -181,6 +182,93 @@ function drp_get_url( $key ) {
 function drp_get_email() {
     return get_theme_mod( 'drp_email', 'debtreliefproject@gmail.com' );
 }
+
+/**
+ * Team Member Custom Post Type
+ */
+function drp_register_team_member_cpt() {
+    register_post_type( 'drp_team_member', array(
+        'labels'              => array(
+            'name'               => __( 'Team Members', 'debt-relief-project' ),
+            'singular_name'      => __( 'Team Member', 'debt-relief-project' ),
+            'add_new'            => __( 'Add New Member', 'debt-relief-project' ),
+            'add_new_item'       => __( 'Add New Team Member', 'debt-relief-project' ),
+            'edit_item'          => __( 'Edit Team Member', 'debt-relief-project' ),
+            'all_items'          => __( 'All Team Members', 'debt-relief-project' ),
+        ),
+        'public'              => false,
+        'show_ui'             => true,
+        'show_in_menu'        => true,
+        'menu_icon'           => 'dashicons-groups',
+        'supports'            => array( 'title', 'thumbnail', 'page-attributes' ),
+        'rewrite'             => false,
+        'has_archive'         => false,
+    ) );
+}
+add_action( 'init', 'drp_register_team_member_cpt' );
+
+/**
+ * Team Member Meta Box
+ */
+function drp_team_member_meta_box() {
+    add_meta_box(
+        'drp_team_member_details',
+        __( 'Member Details', 'debt-relief-project' ),
+        'drp_team_member_meta_box_html',
+        'drp_team_member',
+        'normal',
+        'high'
+    );
+}
+add_action( 'add_meta_boxes', 'drp_team_member_meta_box' );
+
+function drp_team_member_meta_box_html( $post ) {
+    wp_nonce_field( 'drp_team_member_save', 'drp_team_member_nonce' );
+
+    $role        = get_post_meta( $post->ID, '_drp_team_role', true );
+    $institution = get_post_meta( $post->ID, '_drp_team_institution', true );
+    $bio         = get_post_meta( $post->ID, '_drp_team_bio', true );
+    ?>
+    <p>
+        <label for="drp_team_role"><strong><?php esc_html_e( 'Role / Title', 'debt-relief-project' ); ?></strong></label><br>
+        <input type="text" id="drp_team_role" name="drp_team_role" value="<?php echo esc_attr( $role ); ?>" style="width:100%">
+    </p>
+    <p>
+        <label for="drp_team_institution"><strong><?php esc_html_e( 'Institution', 'debt-relief-project' ); ?></strong></label><br>
+        <input type="text" id="drp_team_institution" name="drp_team_institution" value="<?php echo esc_attr( $institution ); ?>" style="width:100%">
+    </p>
+    <p>
+        <label for="drp_team_bio"><strong><?php esc_html_e( 'Bio', 'debt-relief-project' ); ?></strong></label><br>
+        <textarea id="drp_team_bio" name="drp_team_bio" rows="4" style="width:100%"><?php echo esc_textarea( $bio ); ?></textarea>
+    </p>
+    <?php
+}
+
+function drp_team_member_save_meta( $post_id ) {
+    if ( ! isset( $_POST['drp_team_member_nonce'] ) ) {
+        return;
+    }
+    if ( ! wp_verify_nonce( $_POST['drp_team_member_nonce'], 'drp_team_member_save' ) ) {
+        return;
+    }
+    if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+        return;
+    }
+    if ( ! current_user_can( 'edit_post', $post_id ) ) {
+        return;
+    }
+
+    if ( isset( $_POST['drp_team_role'] ) ) {
+        update_post_meta( $post_id, '_drp_team_role', sanitize_text_field( $_POST['drp_team_role'] ) );
+    }
+    if ( isset( $_POST['drp_team_institution'] ) ) {
+        update_post_meta( $post_id, '_drp_team_institution', sanitize_text_field( $_POST['drp_team_institution'] ) );
+    }
+    if ( isset( $_POST['drp_team_bio'] ) ) {
+        update_post_meta( $post_id, '_drp_team_bio', sanitize_textarea_field( $_POST['drp_team_bio'] ) );
+    }
+}
+add_action( 'save_post_drp_team_member', 'drp_team_member_save_meta' );
 
 /**
  * Helper function to get sponsor logos from customizer.

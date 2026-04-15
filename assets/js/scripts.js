@@ -68,7 +68,7 @@ function initSponsorCarousel() {
 
     if (!track || !group) return;
 
-    // Duplicate the group so the -50% translate creates a seamless loop
+    // duplicate the group so the -50% translate creates a seamless loop
     const clone = group.cloneNode(true);
     clone.setAttribute('aria-hidden', 'true');
     track.appendChild(clone);
@@ -97,14 +97,13 @@ function initSponsorCarousel() {
         requestAnimationFrame(tick);
     }
 
-    // Measure after all resources load — lazy images have 0 width at DOMContentLoaded.
     if (document.readyState === 'complete') {
         start();
     } else {
         window.addEventListener('load', start, { once: true });
     }
 
-    // Pause on hover for accessibility / usability
+    // pause on hover
     const wrapper = track.closest('.sponsors-track-wrapper');
     if (wrapper) {
         wrapper.addEventListener('mouseenter', () => { paused = true; });
